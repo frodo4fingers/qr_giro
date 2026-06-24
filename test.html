@@ -45,6 +45,10 @@ eq(GiroCode.normalizeAmount('abc'), '', 'non-numeric amount → blank');
 eq(GiroCode.normalizeAmount('-5'), '', 'negative amount → blank');
 eq(GiroCode.normalizeAmount('999999999.99'), 'EUR999999999.99', 'max amount ok');
 eq(GiroCode.normalizeAmount('1000000000'), '', 'over-max amount → blank');
+eq(GiroCode.normalizeAmount('42.50'), 'EUR42.50', 'amount dot two-dp → EUR42.50');
+eq(GiroCode.normalizeAmount('1.234,56'), 'EUR1234.56', 'German thousands → EUR1234.56');
+eq(GiroCode.normalizeAmount('1,234.56'), 'EUR1234.56', 'English thousands → EUR1234.56');
+eq(GiroCode.normalizeAmount('1 234,56'), 'EUR1234.56', 'space grouping → EUR1234.56');
 
 // formatIbanGroups
 eq(GiroCode.formatIbanGroups('DE89370400440532013000'), 'DE89 3704 0044 0532 0130 00', 'iban 4-groups');

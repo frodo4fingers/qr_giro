@@ -12,11 +12,21 @@
   }
 
   // Returns EPC field-8 content ("EUR42.50") or "" when empty/zero/invalid/out-of-range.
+  // Accepts German ("1.234,56") and English ("1,234.56") grouping: the LAST '.' or ','
+  // is treated as the decimal separator, any earlier separators are thousands groupers.
   function normalizeAmount(raw) {
-    const s = String(raw == null ? '' : raw).trim().replace(',', '.');
+    const s = String(raw == null ? '' : raw).trim().replace(/\s/g, '');
     if (s === '') return '';
-    if (!/^\d+(\.\d+)?$/.test(s)) return '';
-    const n = Number(s);
+    if (!/^[0-9.,]+$/.test(s)) return '';            // digits + separators only
+    const decPos = Math.max(s.lastIndexOf(','), s.lastIndexOf('.'));
+    let intPart, frac;
+    if (decPos === -1) { intPart = s; frac = ''; }
+    else {
+      intPart = s.slice(0, decPos).replace(/[.,]/g, ''); // strip thousands separators
+      frac = s.slice(decPos + 1).replace(/[.,]/g, '');
+    }
+    if (!/^\d+$/.test(intPart) || !/^\d*$/.test(frac)) return '';
+    const n = Number(intPart + (frac ? '.' + frac : ''));
     if (!isFinite(n) || n < MIN_AMOUNT || n > MAX_AMOUNT) return '';
     return 'EUR' + n.toFixed(2);
   }

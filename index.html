@@ -307,6 +307,16 @@ function resetAll(){
   els.iban.focus();
 }
 
+// Restrict Betrag to digits and , . separators (strip anything else as typed/pasted).
+els.amount.addEventListener('input', () => {
+  const cleaned = els.amount.value.replace(/[^0-9.,]/g, '');
+  if (cleaned !== els.amount.value){
+    const pos = els.amount.selectionStart - (els.amount.value.length - cleaned.length);
+    els.amount.value = cleaned;
+    try { els.amount.setSelectionRange(pos, pos); } catch {}
+  }
+});
+
 els.gen.addEventListener('click', generate);
 els.share.addEventListener('click', shareOrDownload);
 els.reset.addEventListener('click', resetAll);
