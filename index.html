@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GiroCode</title>
+<meta name="theme-color" content="#111318">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GiroCode">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+@font-face{
+  font-family:'Roboto Flex';
+  src:url('./RobotoFlex.woff2') format('woff2');
+  font-weight:100 1000;font-display:swap;
+}
+:root{
+  /* MD3 color — dark, blue seed #3b82f6 */
+  --md-sys-color-primary:#a8c7fa;
+  --md-sys-color-on-primary:#0a305f;
+  --md-sys-color-primary-container:#28467c;
+  --md-sys-color-on-primary-container:#d7e3ff;
+  --md-sys-color-surface:#111318;
+  --md-sys-color-on-surface:#e2e2e9;
+  --md-sys-color-on-surface-variant:#c4c6d0;
+  --md-sys-color-surface-container-low:#191c20;
+  --md-sys-color-surface-container:#1d2024;
+  --md-sys-color-surface-container-high:#272a2f;
+  --md-sys-color-surface-container-highest:#32353a;
+  --md-sys-color-outline:#8d9199;
+  --md-sys-color-outline-variant:#43474e;
+  --md-sys-color-error:#ffb4ab;
+  /* shape */
+  --md-sys-shape-corner-extra-small:4px;
+  --md-sys-shape-corner-medium:12px;
+  --md-sys-shape-corner-full:9999px;
+  /* type */
+  --md-font:'Roboto Flex', system-ui, sans-serif;
+  /* motion */
+  --md-easing-emphasized:cubic-bezier(0.2,0,0,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:var(--md-font);
+  background:var(--md-sys-color-surface);
+  color:var(--md-sys-color-on-surface);
+  min-height:100dvh;
+  padding:16px;
+  padding-bottom:max(16px, env(safe-area-inset-bottom));
+  display:flex;justify-content:center;
+}
+.app{width:100%;max-width:480px}
+.header{display:flex;align-items:center;gap:12px;margin:8px 0 20px}
+.badge{
+  width:44px;height:44px;border-radius:var(--md-sys-shape-corner-full);
+  background:var(--md-sys-color-primary-container);
+  color:var(--md-sys-color-on-primary-container);
+  display:grid;place-items:center;font-size:22px;
+}
+.title{font-size:28px;line-height:1.15;font-weight:600;margin:0}
+.subtitle{font-size:13px;color:var(--md-sys-color-on-surface-variant);margin:2px 0 0}
+.card{
+  background:var(--md-sys-color-surface-container);
+  border-radius:var(--md-sys-shape-corner-medium);
+  padding:20px;
+  animation:fade .4s var(--md-easing-emphasized) both;
+}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.field{position:relative;margin-bottom:16px}
+.field label{display:block;font-size:13px;color:var(--md-sys-color-on-surface-variant);margin-bottom:6px}
+.field input{
+  width:100%;font:inherit;font-size:16px;
+  color:var(--md-sys-color-on-surface);
+  background:var(--md-sys-color-surface-container-high);
+  border:1px solid var(--md-sys-color-outline);
+  border-radius:var(--md-sys-shape-corner-extra-small);
+  padding:14px 12px;outline:none;
+}
+.field input:focus{border-color:var(--md-sys-color-primary);border-width:2px;padding:13px 11px}
+.field .err{color:var(--md-sys-color-error);font-size:12px;margin-top:4px;min-height:14px}
+.suggest{
+  position:absolute;left:0;right:0;top:100%;z-index:5;
+  background:var(--md-sys-color-surface-container-highest);
+  border:1px solid var(--md-sys-color-outline-variant);
+  border-radius:var(--md-sys-shape-corner-extra-small);
+  margin-top:4px;overflow:hidden;display:none;
+}
+.suggest.open{display:block}
+.suggest div{padding:12px;cursor:pointer;font-size:14px}
+.suggest div:hover,.suggest div.active{background:var(--md-sys-color-surface-container-high)}
+.actions{display:flex;gap:8px;margin-top:4px}
+.btn{
+  font:inherit;font-size:14px;font-weight:600;cursor:pointer;
+  border-radius:var(--md-sys-shape-corner-full);
+  padding:12px 20px;border:none;min-height:48px;flex:1;
+  transition:filter .2s var(--md-easing-emphasized);
+}
+.btn:active{filter:brightness(1.1)}
+.btn-filled{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
+.btn-tonal{background:var(--md-sys-color-surface-container-highest);color:var(--md-sys-color-on-surface)}
+#result{display:none;margin-top:20px}
+#result.show{display:block;animation:fade .4s var(--md-easing-emphasized) both}
+.qrbox{
+  background:#fff;border-radius:var(--md-sys-shape-corner-medium);
+  padding:16px;display:grid;place-items:center;
+  box-shadow:0 4px 16px rgba(0,0,0,.4);
+}
+.qrbox canvas{display:block;max-width:100%;height:auto}
+.scanhint{text-align:center;color:var(--md-sys-color-on-surface-variant);font-size:13px;margin:12px 0}
+.summary{
+  background:var(--md-sys-color-surface-container-low);
+  border-radius:var(--md-sys-shape-corner-medium);
+  padding:14px 16px;margin-top:8px;font-size:14px;
+}
+.summary div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.summary .k{color:var(--md-sys-color-on-surface-variant)}
+.summary .v{text-align:right;word-break:break-all}
+.fatal{color:var(--md-sys-color-error);font-size:14px;margin-top:12px;min-height:18px}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="header">
+    <div class="badge" aria-hidden="true">⬡</div>
+    <div>
+      <h1 class="title">GiroCode</h1>
+      <p class="subtitle">SEPA · EPC069-12</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="field">
+      <label for="iban">IBAN</label>
+      <input id="iban" autocomplete="off" inputmode="text" placeholder="DE89 3704 0044 0532 0130 00">
+      <div class="suggest" id="iban-suggest"></div>
+      <div class="err" id="iban-err"></div>
+    </div>
+    <div class="field">
+      <label for="name">Empfänger</label>
+      <input id="name" autocomplete="off" maxlength="70" placeholder="Max Mustermann">
+      <div class="suggest" id="name-suggest"></div>
+      <div class="err" id="name-err"></div>
+    </div>
+    <div class="field">
+      <label for="amount">Betrag € (optional)</label>
+      <input id="amount" inputmode="decimal" autocomplete="off" placeholder="42,50">
+    </div>
+    <div class="field">
+      <label for="purpose">Verwendungszweck (optional)</label>
+      <input id="purpose" maxlength="140" autocomplete="off" placeholder="Rechnung 2024-001">
+    </div>
+    <div class="actions">
+      <button class="btn btn-filled" id="gen">Erzeugen</button>
+      <button class="btn btn-tonal" id="reset" type="button">Neu</button>
+    </div>
+    <div class="fatal" id="fatal" role="alert"></div>
+  </section>
+
+  <section id="result">
+    <div class="qrbox"><canvas id="qr" aria-label="GiroCode QR"></canvas></div>
+    <p class="scanhint">Mit Banking-App scannen</p>
+    <div class="summary" id="summary"></div>
+    <div class="actions" style="margin-top:12px">
+      <button class="btn btn-filled" id="share">Teilen</button>
+    </div>
+  </section>
+</main>
+
+<!-- Vendored QR library is a self-contained ES module; expose it as a global for the app script. -->
+<script type="module">
+  import { toCanvas, toDataURL } from './qrcode.min.js';
+  window.QRCode = { toCanvas, toDataURL };
+</script>
+<script src="./girocode.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const els = {
+  iban:$('iban'), name:$('name'), amount:$('amount'), purpose:$('purpose'),
+  gen:$('gen'), reset:$('reset'), share:$('share'),
+  fatal:$('fatal'), result:$('result'), summary:$('summary'), qr:$('qr'),
+  ibanErr:$('iban-err'), nameErr:$('name-err')
+};
+
+function clearErrors(){ els.ibanErr.textContent=''; els.nameErr.textContent=''; els.fatal.textContent=''; }
+
+function renderSummary(name, ibanField, amountField, purpose){
+  const rows = [
+    ['Empfänger', name],
+    ['IBAN', GiroCode.formatIbanGroups(ibanField)],
+  ];
+  const amt = GiroCode.formatAmountDisplay(amountField);
+  if (amt) rows.push(['Betrag', amt]);
+  if (purpose) rows.push(['Zweck', purpose]);
+  els.summary.replaceChildren(...rows.map(([k,v]) => {
+    const row = document.createElement('div');
+    const kEl = document.createElement('span'); kEl.className='k'; kEl.textContent=k;
+    const vEl = document.createElement('span'); vEl.className='v'; vEl.textContent=v;
+    row.append(kEl, vEl); return row;
+  }));
+}
+
+function generate(){
+  clearErrors();
+  const name = els.name.value.trim();
+  const iban = GiroCode.normalizeIban(els.iban.value);
+  let ok = true;
+  if (!iban){ els.ibanErr.textContent='IBAN erforderlich'; ok=false; }
+  if (!name){ els.nameErr.textContent='Empfänger erforderlich'; ok=false; }
+  if (!ok) return;
+
+  if (typeof QRCode === 'undefined'){
+    els.fatal.textContent='QR-Bibliothek konnte nicht geladen werden.';
+    return;
+  }
+
+  let payload;
+  try { payload = GiroCode.buildPayload({name, iban, amountRaw:els.amount.value, purpose:els.purpose.value.trim()}); }
+  catch(e){ els.fatal.textContent=e.message; return; }
+
+  if (GiroCode.payloadByteLength(payload) > 331){
+    els.fatal.textContent='Eingabe zu lang (max. 331 Bytes).'; return;
+  }
+
+  const bytes = new TextEncoder().encode(payload);
+  QRCode.toCanvas(els.qr, [{data:bytes, mode:'byte'}], {
+    errorCorrectionLevel:'M', margin:2, width:300,
+    color:{dark:'#000000', light:'#ffffff'}
+  }, (err) => {
+    if (err){ els.fatal.textContent='QR-Code konnte nicht erzeugt werden.'; return; }
+    renderSummary(name, iban, GiroCode.normalizeAmount(els.amount.value), els.purpose.value.trim());
+    els.result.classList.add('show');
+    onGenerated(iban, name);
+  });
+}
+
+// --- Suggestions (localStorage, separate IBAN / name lists) ---
+const STORE = { iban:'gc_ibans', name:'gc_names' };
+const MAX_SUGGEST = 5;
+
+function loadList(key){
+  try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; }
+  catch { return []; }
+}
+function saveEntry(key, value){
+  if (!value) return;
+  let list = loadList(key).filter(x => x !== value);
+  list.unshift(value);
+  list = list.slice(0, MAX_SUGGEST);
+  try { localStorage.setItem(key, JSON.stringify(list)); } catch {}
+}
+function onGenerated(iban, name){
+  saveEntry(STORE.iban, GiroCode.formatIbanGroups(iban)); // store display form
+  saveEntry(STORE.name, name);
+}
+
+// Custom dropdown — no native autocomplete, textContent only (no XSS).
+function attachSuggest(inputEl, boxEl, storeKey){
+  function render(){
+    const q = inputEl.value.trim().toLowerCase();
+    const items = loadList(storeKey).filter(x => x.toLowerCase().includes(q));
+    boxEl.replaceChildren(...items.map(text => {
+      const d = document.createElement('div');
+      d.textContent = text;
+      d.addEventListener('mousedown', (e) => {  // mousedown fires before blur
+        e.preventDefault();
+        inputEl.value = text;
+        boxEl.classList.remove('open');
+      });
+      return d;
+    }));
+    boxEl.classList.toggle('open', items.length > 0);
+  }
+  inputEl.addEventListener('focus', render);
+  inputEl.addEventListener('input', render);
+  inputEl.addEventListener('blur', () => setTimeout(() => boxEl.classList.remove('open'), 120));
+}
+attachSuggest(els.iban, $('iban-suggest'), STORE.iban);
+attachSuggest(els.name, $('name-suggest'), STORE.name);
+
+// --- Share + reset ---
+function shareOrDownload(){
+  els.qr.toBlob((blob) => {
+    if (!blob) return;
+    const file = new File([blob], 'girocode.png', {type:'image/png'});
+    if (navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file], title:'GiroCode'})
+        .catch((e) => { if (e && e.name !== 'AbortError') downloadPng(); });
+    } else {
+      downloadPng();
+    }
+  }, 'image/png');
+}
+function downloadPng(){
+  const a = document.createElement('a');
+  a.href = els.qr.toDataURL('image/png');
+  a.download = 'girocode.png';
+  a.click();
+}
+function resetAll(){
+  ['iban','name','amount','purpose'].forEach(k => els[k].value='');
+  clearErrors();
+  els.result.classList.remove('show');
+  els.iban.focus();
+}
+
+els.gen.addEventListener('click', generate);
+els.share.addEventListener('click', shareOrDownload);
+els.reset.addEventListener('click', resetAll);
+
+// --- Service worker ---
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
