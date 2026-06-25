@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GiroCode">
 <link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 @font-face{
@@ -17,11 +19,11 @@
   font-weight:100 1000;font-display:swap;
 }
 :root{
-  /* MD3 color — dark, blue seed #3b82f6 */
-  --md-sys-color-primary:#a8c7fa;
-  --md-sys-color-on-primary:#0a305f;
-  --md-sys-color-primary-container:#28467c;
-  --md-sys-color-on-primary-container:#d7e3ff;
+  /* MD3 color — dark, technical green seed #00c853 */
+  --md-sys-color-primary:#6cdf8e;
+  --md-sys-color-on-primary:#00391d;
+  --md-sys-color-primary-container:#00522b;
+  --md-sys-color-on-primary-container:#88f9a7;
   --md-sys-color-surface:#111318;
   --md-sys-color-on-surface:#e2e2e9;
   --md-sys-color-on-surface-variant:#c4c6d0;
@@ -209,6 +211,7 @@ function generate(){
   const iban = GiroCode.normalizeIban(els.iban.value);
   let ok = true;
   if (!iban){ els.ibanErr.textContent='IBAN erforderlich'; ok=false; }
+  else if (!GiroCode.validateIban(iban)){ els.ibanErr.textContent='IBAN ungültig (Prüfziffer)'; ok=false; }
   if (!name){ els.nameErr.textContent='Empfänger erforderlich'; ok=false; }
   if (!ok) return;
 
@@ -280,6 +283,13 @@ function attachSuggest(inputEl, boxEl, storeKey){
 }
 attachSuggest(els.iban, $('iban-suggest'), STORE.iban);
 attachSuggest(els.name, $('name-suggest'), STORE.name);
+
+// Inline IBAN check on blur: warn early, clear hint while editing.
+els.iban.addEventListener('blur', () => {
+  const iban = GiroCode.normalizeIban(els.iban.value);
+  els.ibanErr.textContent = (iban && !GiroCode.validateIban(iban)) ? 'IBAN ungültig (Prüfziffer)' : '';
+});
+els.iban.addEventListener('input', () => { els.ibanErr.textContent=''; });
 
 // --- Share + reset ---
 function shareOrDownload(){

@@ -1,27 +1,32 @@
-# GiroCode Generator
+# GiroCode
 
-Static PWA that turns IBAN + recipient (+ optional amount / remittance info) into an
-**EPC069-12 GiroCode** (SEPA-QR), scannable by German banking apps. Styled with Material 3.
+Generate scannable SEPA payment QR codes (GiroCode) right in your browser.
 
-- No backend, no tracking. All input stays in the browser (`localStorage`).
-- Works offline; installable as a PWA (incl. iOS/Safari).
-- Hosted on GitHub Pages.
+**→ [frodo4fingers.github.io/qr_giro](https://frodo4fingers.github.io/qr_giro/)**
 
-## Develop
-The service worker, fonts, and ES modules need `http://`, not `file://`. Serve locally:
+Enter recipient, IBAN and (optionally) amount and purpose, then scan the QR
+code with your banking app to prefill a transfer. Works offline as an
+installable PWA.
 
-    python3 -m http.server 8000
+## Why
 
-Then visit http://localhost:8000/ .
+The DKB banking app can *scan* GiroCodes to prefill a transfer, but it can't
+*create* one to request a payment. This fills that gap: generate a GiroCode for
+yourself, share it, and let anyone pay you with a single scan.
 
-## Test
-Open http://localhost:8000/test.html — it runs the pure-logic unit tests in-browser.
+## Tech
 
-## Deploy (GitHub Pages)
-Settings → Pages → Branch `main`, folder `/ (root)`. All paths are relative.
+- Encodes the **EPC069-12** standard (GiroCode / SCT) payload, version 002, UTF-8.
+- **IBAN** validated with the ISO 13616 mod-97 checksum before generating.
+- No backend, no tracking — plain HTML + vanilla JS, runs fully on-device.
 
-## Vendored dependencies
-- QR encoding: [node-qrcode](https://github.com/soldair/node-qrcode) 1.5.3 (MIT), vendored as a
-  self-contained ES module `qrcode.min.js` (bundled via esm.sh, deps inlined).
-- Font: [Roboto Flex](https://fonts.google.com/specimen/Roboto+Flex) (OFL), vendored weight-axis
-  variable subset `RobotoFlex.woff2`.
+## Privacy
+
+Nothing you type ever leaves your device. There is no server and no network
+request — the QR code is built locally in the browser. Recent IBANs and names
+are remembered only in your browser's local storage for autocomplete, and stay
+on your device.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

@@ -31,6 +31,20 @@
     return 'EUR' + n.toFixed(2);
   }
 
+  // ISO 13616 IBAN check: structure + mod-97 == 1. Returns true for a valid IBAN.
+  function validateIban(raw) {
+    const iban = normalizeIban(raw);
+    if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban)) return false; // 15..34 total
+    const rearranged = iban.slice(4) + iban.slice(0, 4);
+    // A=10 .. Z=35; process in chunks to avoid BigInt.
+    let remainder = 0;
+    for (const ch of rearranged) {
+      const v = ch >= 'A' && ch <= 'Z' ? ch.charCodeAt(0) - 55 : ch;
+      remainder = Number(remainder + String(v)) % 97;
+    }
+    return remainder === 1;
+  }
+
   function formatIbanGroups(iban) {
     return normalizeIban(iban).replace(/(.{4})/g, '$1 ').trim();
   }
@@ -69,7 +83,7 @@
   }
 
   root.GiroCode = {
-    normalizeIban, normalizeAmount, formatIbanGroups,
+    normalizeIban, validateIban, normalizeAmount, formatIbanGroups,
     formatAmountDisplay, buildPayload, payloadByteLength,
     MAX_PURPOSE: MAX_PURPOSE
   };
